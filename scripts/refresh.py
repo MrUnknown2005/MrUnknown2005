@@ -81,7 +81,8 @@ def main() -> None:
         )
 
     cfg["repos"] = configured
-    CONFIG.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+    payload = json.dumps(cfg, indent=2, ensure_ascii=False) + "\n"
+    CONFIG.write_text(payload, encoding="utf-8")
     print(f"refreshed {len(configured)} repos from the GitHub API")
 
 
