@@ -190,6 +190,7 @@ def render_readme_block(cfg: dict) -> str:
     stack = ", ".join(languages) if languages else "—"
 
     return (
+        f'<img src="assets/divider.svg" width="880" alt="" />\n\n'
         f"{table}\n\n"
         f'<sub><code>$ stat</code> — {count} public {noun} · '
         f"{esc(stack)} · refreshed weekly by "

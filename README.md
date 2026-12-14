@@ -3,6 +3,8 @@
 </div>
 
 <!-- BEGIN:AUTO -->
+<img src="assets/divider.svg" width="880" alt="" />
+
 | Repository | What it is | Stack |
 | :-- | :-- | :-- |
 | [`3D-project`](https://github.com/MrUnknown2005/3D-project) | Habitat Studio — a local 3D home designer for Windows. | `TypeScript` |
