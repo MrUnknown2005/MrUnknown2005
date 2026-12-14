@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Regenerate the profile hero cards and README block from config/profile.json.
+"""Regenerate the profile hero card and README block from config/profile.json.
 
-Two hero cards are produced from the same config — one for light mode and one for
-dark — so the page is designed for both GitHub themes instead of one flat image
-sitting on whichever background the reader happens to use.
+The card is the same visual language as the portfolio site — near-black, cream type,
+one accent — so the profile reads as the front door to https://mrunknown2005.github.io/
+rather than a separate design.
 """
 
 from __future__ import annotations
@@ -17,45 +17,39 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config" / "profile.json"
 README = ROOT / "README.md"
 ASSETS = ROOT / "assets"
+HERO = ASSETS / "hero.svg"
 
 BEGIN = "<!-- BEGIN:AUTO -->"
 END = "<!-- END:AUTO -->"
 
-SERIF = "Georgia, 'Iowan Old Style', 'Times New Roman', serif"
+SANS = (
+    "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', "
+    "Arial, sans-serif"
+)
 MONO = (
-    "ui-monospace, SFMono-Regular, Menlo, Consolas, "
+    "ui-monospace, 'Cascadia Mono', SFMono-Regular, Consolas, "
     "'Liberation Mono', monospace"
 )
 
 WIDTH = 880
-HEIGHT = 520
+HEIGHT = 360
 PAD = 64
 RIGHT = WIDTH - PAD
 
-PALETTES = {
-    "light": {
-        "paper": "#F4F1EA",
-        "ink": "#14110F",
-        "muted": "#6B635C",
-        "rule": "#D5CCBC",
-        "accent": "#B4472E",
-    },
-    "dark": {
-        "paper": "#14120F",
-        "ink": "#F4F1EA",
-        "muted": "#9A9187",
-        "rule": "#302B25",
-        "accent": "#E07A5F",
-    },
-}
+BG = "#0B0B0C"
+FG = "#F2F0EB"
+MUTED = "#8A8780"
+LINE = "#232323"
+ACCENT = "#FF5C35"
+
+SITE = "mrunknown2005.github.io"
+HEADLINE_SIZE = 50
+HEADLINE_STEP = 58
+HEADLINE_FIRST = 146
 
 
 def esc(value: str) -> str:
     return html.escape(str(value), quote=True)
-
-
-def clip(text: str, limit: int) -> str:
-    return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
 def load_config() -> dict:
@@ -63,74 +57,44 @@ def load_config() -> dict:
         return json.load(fh)
 
 
-def selected_repos(cfg: dict) -> list[dict]:
-    repos = cfg.get("repos", [])
-    chosen = [r for r in repos if r.get("selected")][:3]
-    return chosen or repos[:3]
+def render_hero_svg(cfg: dict) -> str:
+    headline = cfg.get("headline") or ["Software that", "runs on your", "machine."]
+    label = f"{cfg.get('name', '').upper()} / {cfg.get('label', 'PORTFOLIO')}"
 
-
-def render_hero_svg(cfg: dict, pal: dict) -> str:
-    repos = cfg.get("repos", [])
-    shown = selected_repos(cfg)
-    total = len(repos)
-
-    body: list[str] = [
+    body = [
         f'<rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{HEIGHT - 1}" '
-        f'fill="{pal["paper"]}" stroke="{pal["rule"]}"/>',
-        f'<text class="label" x="{PAD}" y="64" fill="{pal["muted"]}">'
-        f'{esc(cfg.get("label", "PORTFOLIO"))}</text>',
-        f'<text class="name" x="{PAD}" y="142" fill="{pal["ink"]}">'
-        f'{esc(cfg.get("name", ""))}</text>',
-        f'<text class="tagline" x="{PAD}" y="180" fill="{pal["muted"]}">'
-        f'{esc(cfg.get("tagline", ""))}</text>',
-        f'<line x1="{PAD}" y1="210" x2="{RIGHT}" y2="210" stroke="{pal["rule"]}"/>',
-        f'<text class="label" x="{PAD}" y="248" fill="{pal["muted"]}">SELECTED WORK</text>',
-        f'<text class="label" x="{RIGHT}" y="248" text-anchor="end" '
-        f'fill="{pal["muted"]}">{len(shown):02d} / {total:02d}</text>',
+        f'fill="{BG}" stroke="{LINE}"/>',
+        f'<text class="label" x="{PAD}" y="64" fill="{MUTED}">{esc(label)}</text>',
     ]
 
-    row_y = 292
-    for index, repo in enumerate(shown, start=1):
-        title = repo.get("title") or repo["name"]
+    for index, line in enumerate(headline):
+        baseline = HEADLINE_FIRST + index * HEADLINE_STEP
         body.append(
-            f'<text class="index" x="{PAD}" y="{row_y}" fill="{pal["accent"]}">'
-            f"{index:02d}</text>"
+            f'<text class="headline" x="{PAD}" y="{baseline}">{esc(line)}</text>'
         )
-        body.append(
-            f'<text class="title" x="{PAD + 44}" y="{row_y}" fill="{pal["ink"]}">'
-            f"{esc(title)}</text>"
-        )
-        language = repo.get("language")
-        if language:
-            body.append(
-                f'<text class="meta" x="{RIGHT}" y="{row_y}" text-anchor="end" '
-                f'fill="{pal["muted"]}">{esc(language)}</text>'
-            )
-        body.append(
-            f'<text class="desc" x="{PAD + 44}" y="{row_y + 20}" fill="{pal["muted"]}">'
-            f'{esc(clip(repo.get("description", ""), 62))}</text>'
-        )
-        row_y += 58
 
     body.extend(
         [
-            f'<line x1="{PAD}" y1="452" x2="{RIGHT}" y2="452" stroke="{pal["rule"]}"/>',
-            f'<text class="meta" x="{PAD}" y="482" fill="{pal["muted"]}">'
-            f'github.com/{esc(cfg.get("username", ""))}</text>',
-            f'<text class="meta" x="{RIGHT}" y="482" text-anchor="end" '
-            f'fill="{pal["muted"]}">{total:02d} PUBLIC REPOSITORIES</text>',
+            f'<text class="mono" x="{PAD}" y="306" fill="{MUTED}">'
+            f"{esc(cfg.get('tagline', '').upper())}</text>",
+            f'<text class="mono" x="{RIGHT}" y="306" text-anchor="end" '
+            f'fill="{ACCENT}">{esc(SITE)} ↗</text>',
+            f'<line x1="{PAD}" y1="330" x2="{RIGHT}" y2="330" stroke="{LINE}"/>',
+            # a single accent segment sweeping the rule, once every six seconds
+            '<rect x="-120" y="329" width="120" height="2" fill="' + ACCENT + '">'
+            '<animate attributeName="x" values="-120;816" dur="6s" '
+            'repeatCount="indefinite"/>'
+            '<animate attributeName="opacity" values="0;1;1;0" '
+            'keyTimes="0;0.15;0.85;1" dur="6s" repeatCount="indefinite"/>'
+            "</rect>",
         ]
     )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="{esc(cfg.get("name", ""))} — {esc(cfg.get("tagline", ""))}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="{esc(cfg.get("name", ""))} — {' '.join(headline)}">
   <style>
-    .label   {{ font-family: {MONO}; font-size: 10.5px; letter-spacing: 2.4px; }}
-    .name    {{ font-family: {SERIF}; font-size: 66px; font-weight: 700; letter-spacing: -1.5px; }}
-    .tagline {{ font-family: {SERIF}; font-size: 19px; font-style: italic; }}
-    .index   {{ font-family: {MONO}; font-size: 12px; letter-spacing: 1px; }}
-    .title   {{ font-family: {SERIF}; font-size: 20px; font-weight: 700; }}
-    .desc    {{ font-family: {SERIF}; font-size: 14.5px; }}
-    .meta    {{ font-family: {MONO}; font-size: 11.5px; letter-spacing: 0.6px; }}
+    .label    {{ font-family: {MONO}; font-size: 10.5px; letter-spacing: 2.4px; }}
+    .headline {{ font-family: {SANS}; font-size: {HEADLINE_SIZE}px; font-weight: 700; letter-spacing: -1.8px; fill: {FG}; }}
+    .mono     {{ font-family: {MONO}; font-size: 11px; letter-spacing: 1.6px; }}
   </style>
   {"".join(body)}
 </svg>
@@ -178,9 +142,7 @@ def render_readme_block(cfg: dict) -> str:
 def write_readme_block(block: str) -> None:
     text = README.read_text(encoding="utf-8")
     if BEGIN not in text or END not in text:
-        sys.exit(
-            f"README.md is missing {BEGIN} / {END}; refusing to overwrite it."
-        )
+        sys.exit(f"README.md is missing {BEGIN} / {END}; refusing to overwrite it.")
     start = text.index(BEGIN) + len(BEGIN)
     end = text.index(END)
     if end < start:
@@ -191,12 +153,8 @@ def write_readme_block(block: str) -> None:
 def main() -> None:
     cfg = load_config()
     ASSETS.mkdir(parents=True, exist_ok=True)
-
-    for name, palette in PALETTES.items():
-        path = ASSETS / f"hero-{name}.svg"
-        path.write_text(render_hero_svg(cfg, palette), encoding="utf-8")
-        print(f"rendered {path.relative_to(ROOT)}")
-
+    HERO.write_text(render_hero_svg(cfg), encoding="utf-8")
+    print(f"rendered {HERO.relative_to(ROOT)}")
     write_readme_block(render_readme_block(cfg))
     print(f"updated  {README.relative_to(ROOT)}")
 
