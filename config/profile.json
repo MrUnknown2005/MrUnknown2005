@@ -2,40 +2,49 @@
   "username": "MrUnknown2005",
   "name": "Abir",
   "tagline": "Builds local-first Windows tools and small web dashboards.",
-  "prompt_host": "unknown",
-  "accent": "#7ee787",
+  "label": "PORTFOLIO",
   "repos": [
     {
       "name": "3D-project",
-      "description": "Habitat Studio \u2014 a local 3D home designer for Windows.",
+      "title": "Habitat Studio",
+      "selected": true,
+      "description": "A local 3D home designer for Windows.",
       "language": "TypeScript",
       "stars": 0,
       "pushed_at": "2026-12-04T17:12:44Z"
     },
     {
-      "name": "UU-MLC-Nexus",
-      "description": "Membership, points and task dashboard for the UU-MLC committee.",
-      "language": "JavaScript",
-      "stars": 0,
-      "pushed_at": "2026-09-22T03:56:06Z"
-    },
-    {
       "name": "PY-CODES",
-      "description": "Milena \u2014 a PC assistant with voice and text control.",
+      "title": "Milena",
+      "selected": true,
+      "description": "A PC assistant you talk to, by voice or text.",
       "language": "Python",
       "stars": 0,
       "pushed_at": "2026-10-02T14:12:51Z"
     },
     {
+      "name": "UU-MLC-Nexus",
+      "title": "UU-MLC Nexus",
+      "selected": true,
+      "description": "Membership, points and tasks for a club committee.",
+      "language": "JavaScript",
+      "stars": 0,
+      "pushed_at": "2026-09-22T03:56:06Z"
+    },
+    {
       "name": "Central-Hub",
-      "description": "React + TypeScript + Vite scaffold.",
+      "title": "Central Hub",
+      "selected": false,
+      "description": "A project tracker for web and Android, built on Supabase.",
       "language": "TypeScript",
       "stars": 0,
       "pushed_at": "2026-09-23T03:14:57Z"
     },
     {
       "name": "Bashai",
-      "description": "Web experiments.",
+      "title": "Bashai",
+      "selected": false,
+      "description": "A property listings site in plain HTML, CSS and JavaScript.",
       "language": "HTML",
       "stars": 0,
       "pushed_at": "2026-08-18T15:11:42Z"

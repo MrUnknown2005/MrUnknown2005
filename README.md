@@ -1,17 +1,16 @@
-<div align="center">
-  <img src="assets/terminal.svg" alt="MrUnknown2005 — a terminal window reading: whoami, ls ~/work" width="880" />
-</div>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <img src="assets/hero-light.svg" alt="Abir — builds local-first Windows tools and small web dashboards." width="880">
+</picture>
 
 <!-- BEGIN:AUTO -->
-<img src="assets/divider.svg" width="880" alt="" />
-
 | Repository | What it is | Stack |
 | :-- | :-- | :-- |
-| [`3D-project`](https://github.com/MrUnknown2005/3D-project) | Habitat Studio — a local 3D home designer for Windows. | `TypeScript` |
-| [`UU-MLC-Nexus`](https://github.com/MrUnknown2005/UU-MLC-Nexus) | Membership, points and task dashboard for the UU-MLC committee. | `JavaScript` |
-| [`PY-CODES`](https://github.com/MrUnknown2005/PY-CODES) | Milena — a PC assistant with voice and text control. | `Python` |
-| [`Central-Hub`](https://github.com/MrUnknown2005/Central-Hub) | React + TypeScript + Vite scaffold. | `TypeScript` |
-| [`Bashai`](https://github.com/MrUnknown2005/Bashai) | Web experiments. | `HTML` |
+| [`3D-project`](https://github.com/MrUnknown2005/3D-project) | A local 3D home designer for Windows. | `TypeScript` |
+| [`PY-CODES`](https://github.com/MrUnknown2005/PY-CODES) | A PC assistant you talk to, by voice or text. | `Python` |
+| [`UU-MLC-Nexus`](https://github.com/MrUnknown2005/UU-MLC-Nexus) | Membership, points and tasks for a club committee. | `JavaScript` |
+| [`Central-Hub`](https://github.com/MrUnknown2005/Central-Hub) | A project tracker for web and Android, built on Supabase. | `TypeScript` |
+| [`Bashai`](https://github.com/MrUnknown2005/Bashai) | A property listings site in plain HTML, CSS and JavaScript. | `HTML` |
 
-<sub><code>$ stat</code> — 5 public repositories · TypeScript, JavaScript, Python, HTML · refreshed weekly by [profile.yml](.github/workflows/profile.yml)</sub>
+<sub>5 public repositories · TypeScript, Python, JavaScript, HTML · [refreshed weekly](.github/workflows/profile.yml)</sub>
 <!-- END:AUTO -->

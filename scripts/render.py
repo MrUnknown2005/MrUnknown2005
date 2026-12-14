@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Regenerate the profile README block and terminal SVG from config/profile.json.
+"""Regenerate the profile hero cards and README block from config/profile.json.
 
-Everything the profile displays is derived from the config file. Edit the config,
-run this, and both the artwork and the README follow.
+Two hero cards are produced from the same config — one for light mode and one for
+dark — so the page is designed for both GitHub themes instead of one flat image
+sitting on whichever background the reader happens to use.
 """
 
 from __future__ import annotations
@@ -15,40 +16,45 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config" / "profile.json"
 README = ROOT / "README.md"
-TERMINAL_SVG = ROOT / "assets" / "terminal.svg"
-DIVIDER_SVG = ROOT / "assets" / "divider.svg"
+ASSETS = ROOT / "assets"
 
 BEGIN = "<!-- BEGIN:AUTO -->"
 END = "<!-- END:AUTO -->"
 
-FONT = (
-    "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, "
+SERIF = "Georgia, 'Iowan Old Style', 'Times New Roman', serif"
+MONO = (
+    "ui-monospace, SFMono-Regular, Menlo, Consolas, "
     "'Liberation Mono', monospace"
 )
 
-# terminal window geometry
 WIDTH = 880
-PAD = 32
-FONT_SIZE = 15
-CHAR_W = 9.0
-LINE_H = 26
-TITLE_H = 46
-MAX_CHARS = int((WIDTH - PAD * 2) / CHAR_W)
+HEIGHT = 520
+PAD = 64
+RIGHT = WIDTH - PAD
 
-BG = "#0d1117"
-TITLEBAR = "#161b22"
-BORDER = "#30363d"
-TEXT = "#c9d1d9"
-BRIGHT = "#f0f6fc"
-MUTED = "#8b949e"
-BLUE = "#79c0ff"
+PALETTES = {
+    "light": {
+        "paper": "#F4F1EA",
+        "ink": "#14110F",
+        "muted": "#6B635C",
+        "rule": "#D5CCBC",
+        "accent": "#B4472E",
+    },
+    "dark": {
+        "paper": "#14120F",
+        "ink": "#F4F1EA",
+        "muted": "#9A9187",
+        "rule": "#302B25",
+        "accent": "#E07A5F",
+    },
+}
 
 
 def esc(value: str) -> str:
     return html.escape(str(value), quote=True)
 
 
-def clip(text: str, limit: int = MAX_CHARS) -> str:
+def clip(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
@@ -57,98 +63,76 @@ def load_config() -> dict:
         return json.load(fh)
 
 
-def terminal_lines(cfg: dict) -> list[list[tuple[str, str]] | None]:
-    accent = cfg.get("accent", "#7ee787")
+def selected_repos(cfg: dict) -> list[dict]:
     repos = cfg.get("repos", [])
-    name_w = max((len(r["name"]) for r in repos), default=0) + 1
-    name_w = max(name_w, 12)
-
-    lines: list[list[tuple[str, str]] | None] = []
-    lines.append([("$ ", BLUE), ("whoami", TEXT)])
-    lines.append([("> ", accent), (cfg.get("name", ""), BRIGHT)])
-    lines.append([("  ", MUTED), (cfg.get("tagline", ""), MUTED)])
-    lines.append(None)
-    lines.append([("$ ", BLUE), ("ls ~/work", TEXT)])
-    for repo in repos:
-        label = "  " + (repo["name"] + "/").ljust(name_w + 1)
-        lines.append(
-            [(label, accent), (clip(repo.get("description", "")), TEXT)]
-        )
-    if not repos:
-        lines.append([("  ", MUTED), ("(nothing here yet)", MUTED)])
-    lines.append(None)
-    lines.append([("$ ", BLUE), ("", accent)])
-    return lines
+    chosen = [r for r in repos if r.get("selected")][:3]
+    return chosen or repos[:3]
 
 
-def render_terminal_svg(cfg: dict) -> str:
-    lines = terminal_lines(cfg)
-    first_baseline = TITLE_H + 26 + 12
-    last_baseline = first_baseline + (len(lines) - 1) * LINE_H
-    height = last_baseline + 30
+def render_hero_svg(cfg: dict, pal: dict) -> str:
+    repos = cfg.get("repos", [])
+    shown = selected_repos(cfg)
+    total = len(repos)
 
-    ps1 = f"{cfg.get('username', '')}@{cfg.get('prompt_host', 'unknown')}: ~"
+    body: list[str] = [
+        f'<rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{HEIGHT - 1}" '
+        f'fill="{pal["paper"]}" stroke="{pal["rule"]}"/>',
+        f'<text class="label" x="{PAD}" y="64" fill="{pal["muted"]}">'
+        f'{esc(cfg.get("label", "PORTFOLIO"))}</text>',
+        f'<text class="name" x="{PAD}" y="142" fill="{pal["ink"]}">'
+        f'{esc(cfg.get("name", ""))}</text>',
+        f'<text class="tagline" x="{PAD}" y="180" fill="{pal["muted"]}">'
+        f'{esc(cfg.get("tagline", ""))}</text>',
+        f'<line x1="{PAD}" y1="210" x2="{RIGHT}" y2="210" stroke="{pal["rule"]}"/>',
+        f'<text class="label" x="{PAD}" y="248" fill="{pal["muted"]}">SELECTED WORK</text>',
+        f'<text class="label" x="{RIGHT}" y="248" text-anchor="end" '
+        f'fill="{pal["muted"]}">{len(shown):02d} / {total:02d}</text>',
+    ]
 
-    body: list[str] = []
-    for index, spans in enumerate(lines):
-        baseline = first_baseline + index * LINE_H
-        if spans is None:
-            continue
-        # The final "$ " line carries the blinking caret instead of text.
-        is_caret_line = index == len(lines) - 1
-        parts = []
-        for text, color in spans:
-            if text:
-                parts.append(f'<tspan fill="{color}">{esc(text)}</tspan>')
+    row_y = 292
+    for index, repo in enumerate(shown, start=1):
+        title = repo.get("title") or repo["name"]
         body.append(
-            f'<text x="{PAD}" y="{baseline}">{"".join(parts)}</text>'
+            f'<text class="index" x="{PAD}" y="{row_y}" fill="{pal["accent"]}">'
+            f"{index:02d}</text>"
         )
-        if is_caret_line:
-            caret_x = PAD + len("$ ") * CHAR_W
+        body.append(
+            f'<text class="title" x="{PAD + 44}" y="{row_y}" fill="{pal["ink"]}">'
+            f"{esc(title)}</text>"
+        )
+        language = repo.get("language")
+        if language:
             body.append(
-                f'<rect x="{caret_x:.1f}" y="{baseline - 13}" '
-                f'width="{CHAR_W - 1:.1f}" height="17" fill="{cfg.get("accent", "#7ee787")}">'
-                '<animate attributeName="opacity" values="1;1;0;0" '
-                'keyTimes="0;0.49;0.5;1" dur="1.15s" repeatCount="indefinite"/>'
-                "</rect>"
+                f'<text class="meta" x="{RIGHT}" y="{row_y}" text-anchor="end" '
+                f'fill="{pal["muted"]}">{esc(language)}</text>'
             )
+        body.append(
+            f'<text class="desc" x="{PAD + 44}" y="{row_y + 20}" fill="{pal["muted"]}">'
+            f'{esc(clip(repo.get("description", ""), 62))}</text>'
+        )
+        row_y += 58
 
-    dots = "".join(
-        f'<circle cx="{30 + i * 22}" cy="23" r="6" fill="{c}"/>'
-        for i, c in enumerate(("#ff5f57", "#febc2e", "#28c840"))
+    body.extend(
+        [
+            f'<line x1="{PAD}" y1="452" x2="{RIGHT}" y2="452" stroke="{pal["rule"]}"/>',
+            f'<text class="meta" x="{PAD}" y="482" fill="{pal["muted"]}">'
+            f'github.com/{esc(cfg.get("username", ""))}</text>',
+            f'<text class="meta" x="{RIGHT}" y="482" text-anchor="end" '
+            f'fill="{pal["muted"]}">{total:02d} PUBLIC REPOSITORIES</text>',
+        ]
     )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" viewBox="0 0 {WIDTH} {height}" role="img" aria-label="{esc(cfg.get("name", ""))} — terminal profile">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="{esc(cfg.get("name", ""))} — {esc(cfg.get("tagline", ""))}">
   <style>
-    text {{
-      font-family: {FONT};
-      font-size: {FONT_SIZE}px;
-      white-space: pre;
-    }}
-    .chrome {{ font-family: {FONT}; font-size: 12.5px; }}
+    .label   {{ font-family: {MONO}; font-size: 10.5px; letter-spacing: 2.4px; }}
+    .name    {{ font-family: {SERIF}; font-size: 66px; font-weight: 700; letter-spacing: -1.5px; }}
+    .tagline {{ font-family: {SERIF}; font-size: 19px; font-style: italic; }}
+    .index   {{ font-family: {MONO}; font-size: 12px; letter-spacing: 1px; }}
+    .title   {{ font-family: {SERIF}; font-size: 20px; font-weight: 700; }}
+    .desc    {{ font-family: {SERIF}; font-size: 14.5px; }}
+    .meta    {{ font-family: {MONO}; font-size: 11.5px; letter-spacing: 0.6px; }}
   </style>
-  <rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{height - 1}" rx="10" fill="{BG}" stroke="{BORDER}"/>
-  <path d="M0.5 {TITLE_H} V10.5 A10 10 0 0 1 10.5 0.5 H{WIDTH - 10.5} A10 10 0 0 1 {WIDTH - 0.5} 10.5 V{TITLE_H} Z" fill="{TITLEBAR}"/>
-  <line x1="0.5" y1="{TITLE_H}" x2="{WIDTH - 0.5}" y2="{TITLE_H}" stroke="{BORDER}"/>
-  {dots}
-  <text class="chrome" x="{WIDTH / 2}" y="28" text-anchor="middle" fill="{MUTED}">{esc(ps1)}</text>
-  <g>
-    {"".join(body)}
-  </g>
-</svg>
-"""
-
-
-def render_divider_svg() -> str:
-    return """<svg xmlns="http://www.w3.org/2000/svg" width="880" height="1" viewBox="0 0 880 1" role="presentation">
-  <defs>
-    <linearGradient id="fade" x1="0" x2="1">
-      <stop offset="0" stop-color="#30363d" stop-opacity="0"/>
-      <stop offset="0.5" stop-color="#30363d" stop-opacity="1"/>
-      <stop offset="1" stop-color="#30363d" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
-  <rect width="880" height="1" fill="url(#fade)"/>
+  {"".join(body)}
 </svg>
 """
 
@@ -164,37 +148,30 @@ def render_readme_block(cfg: dict) -> str:
     rows = []
     for repo in repos:
         url = f"https://github.com/{user}/{repo['name']}"
-        lang = repo.get("language") or "—"
+        language = repo.get("language") or "—"
         rows.append(
             f"| [`{md_cell(repo['name'])}`]({url}) "
             f"| {md_cell(repo.get('description', ''))} "
-            f"| `{md_cell(lang)}` |"
+            f"| `{md_cell(language)}` |"
         )
 
     table = "\n".join(
-        [
-            "| Repository | What it is | Stack |",
-            "| :-- | :-- | :-- |",
-            *rows,
-        ]
+        ["| Repository | What it is | Stack |", "| :-- | :-- | :-- |", *rows]
     )
 
     languages = []
     for repo in repos:
-        lang = repo.get("language")
-        if lang and lang not in languages:
-            languages.append(lang)
+        language = repo.get("language")
+        if language and language not in languages:
+            languages.append(language)
 
     count = len(repos)
     noun = "repository" if count == 1 else "repositories"
-    stack = ", ".join(languages) if languages else "—"
 
     return (
-        f'<img src="assets/divider.svg" width="880" alt="" />\n\n'
         f"{table}\n\n"
-        f'<sub><code>$ stat</code> — {count} public {noun} · '
-        f"{esc(stack)} · refreshed weekly by "
-        f"[profile.yml](.github/workflows/profile.yml)</sub>"
+        f'<sub>{count} public {noun} · {esc(", ".join(languages))} · '
+        f"[refreshed weekly](.github/workflows/profile.yml)</sub>"
     )
 
 
@@ -208,18 +185,19 @@ def write_readme_block(block: str) -> None:
     end = text.index(END)
     if end < start:
         sys.exit("README.md has its AUTO markers in the wrong order.")
-    updated = f"{text[:start]}\n{block}\n{text[end:]}"
-    README.write_text(updated, encoding="utf-8")
+    README.write_text(f"{text[:start]}\n{block}\n{text[end:]}", encoding="utf-8")
 
 
 def main() -> None:
     cfg = load_config()
-    TERMINAL_SVG.parent.mkdir(parents=True, exist_ok=True)
-    TERMINAL_SVG.write_text(render_terminal_svg(cfg), encoding="utf-8")
-    DIVIDER_SVG.write_text(render_divider_svg(), encoding="utf-8")
+    ASSETS.mkdir(parents=True, exist_ok=True)
+
+    for name, palette in PALETTES.items():
+        path = ASSETS / f"hero-{name}.svg"
+        path.write_text(render_hero_svg(cfg, palette), encoding="utf-8")
+        print(f"rendered {path.relative_to(ROOT)}")
+
     write_readme_block(render_readme_block(cfg))
-    print(f"rendered {TERMINAL_SVG.relative_to(ROOT)}")
-    print(f"rendered {DIVIDER_SVG.relative_to(ROOT)}")
     print(f"updated  {README.relative_to(ROOT)}")
 
 
