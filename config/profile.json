@@ -1,0 +1,44 @@
+{
+  "username": "MrUnknown2005",
+  "name": "Abir",
+  "tagline": "Software engineer. Building in the open, mostly.",
+  "prompt_host": "unknown",
+  "accent": "#7ee787",
+  "repos": [
+    {
+      "name": "3D-project",
+      "description": "Habitat Studio \u2014 a local 3D home designer for Windows.",
+      "language": "TypeScript",
+      "stars": 0,
+      "pushed_at": "2026-12-04T17:12:44Z"
+    },
+    {
+      "name": "UU-MLC-Nexus",
+      "description": "Membership, points and task dashboard for the UU-MLC committee.",
+      "language": "JavaScript",
+      "stars": 0,
+      "pushed_at": "2026-09-22T03:56:06Z"
+    },
+    {
+      "name": "PY-CODES",
+      "description": "Milena \u2014 a PC assistant with voice and text control.",
+      "language": "Python",
+      "stars": 0,
+      "pushed_at": "2026-10-02T14:12:51Z"
+    },
+    {
+      "name": "Central-Hub",
+      "description": "React + TypeScript + Vite scaffold.",
+      "language": "TypeScript",
+      "stars": 0,
+      "pushed_at": "2026-09-23T03:14:57Z"
+    },
+    {
+      "name": "Bashai",
+      "description": "Web experiments.",
+      "language": "HTML",
+      "stars": 0,
+      "pushed_at": "2026-08-18T15:11:42Z"
+    }
+  ]
+}
