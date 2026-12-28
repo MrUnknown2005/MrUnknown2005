@@ -14,7 +14,7 @@
       "description": "Habitat Studio — a local 3D home designer for Windows.",
       "language": "TypeScript",
       "stars": 0,
-      "pushed_at": "2026-12-04T17:12:44Z"
+      "pushed_at": "2026-12-25T13:34:40Z"
     },
     {
       "name": "PY-CODES",
@@ -47,9 +47,16 @@
     {
       "name": "MrUnknown2005.github.io",
       "description": "Portfolio — local-first Windows tools and small web dashboards.",
-      "language": "CSS",
+      "language": "HTML",
       "stars": 0,
-      "pushed_at": "2026-12-14T18:03:33Z"
+      "pushed_at": "2026-12-27T12:33:53Z"
+    },
+    {
+      "name": "AvatarStudio",
+      "description": "AvatarStudio — design a person and dress them up (local copy of Mozilla Hackweek Avatar Maker, MPL 2.0 / CC BY-SA 3.0)",
+      "language": "JavaScript",
+      "stars": 0,
+      "pushed_at": "2026-12-21T19:25:02Z"
     }
   ]
 }
